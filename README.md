@@ -13,9 +13,15 @@ Todos persist as JSON documents in `.data/todos.json`. The file is created autom
 
 Set `DB_PROVIDER=mongodb`, `MONGODB_URI=mongodb://127.0.0.1:27017`, and optionally `MONGODB_DATABASE=astro_todos` in `.env`. MongoDB must be running locally. The app creates the collection on first use.
 
-## Use PostgreSQL
+## Use Supabase PostgreSQL
 
-Set `DB_PROVIDER=postgres` and `DATABASE_URL=postgres://user:password@localhost:5432/astro_todos` in `.env`. The app creates its `todos` table at startup/first request. Existing data is not copied automatically; each adapter uses the same todo fields (`id`, `title`, `completed`, `createdAt`).
+1. In your Supabase project, open **Connect** and copy the **Transaction pooler** connection string. Use this pooler for Vercel serverless functions. Keep the URL private and replace its password placeholder with your database password.
+2. In Vercel, open the project’s **Settings → Environment Variables** and add `DB_PROVIDER=postgres` and `DATABASE_URL=<your Supabase transaction pooler URI>` for Production (and Preview if you use preview deployments). Do not commit the connection string or put it in browser code.
+3. Redeploy. On first database request, the app creates the `todos` table automatically.
+
+For local use, put the same variables in `.env`. The Vercel runtime uses a one-connection `pg` pool and TLS. Supabase's connection guide recommends the transaction pooler for serverless workloads and explains the required pooler host and username format: https://supabase.com/docs/guides/database/connecting-to-postgres
+
+Existing local JSON or MongoDB data is not copied automatically; each adapter uses the same todo fields (`id`, `title`, `completed`, `createdAt`).
 
 ## Commands
 

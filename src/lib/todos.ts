@@ -41,7 +41,12 @@ async function makeStore(): Promise<Store> {
   }
   if (provider === 'postgres' || provider === 'postgresql') {
     if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required when DB_PROVIDER=postgres');
-    const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+    const isServerless = process.env.VERCEL === '1';
+    const pool = new pg.Pool({
+      connectionString: process.env.DATABASE_URL,
+      max: isServerless ? 1 : 5,
+      ...(isServerless ? { ssl: { rejectUnauthorized: false } } : {}),
+    });
     await pool.query(`CREATE TABLE IF NOT EXISTS todos (
       id text PRIMARY KEY, title text NOT NULL, completed boolean NOT NULL DEFAULT false,
       created_at timestamptz NOT NULL DEFAULT now()
