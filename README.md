@@ -23,4 +23,4 @@ Set `DB_PROVIDER=postgres` and `DATABASE_URL=postgres://user:password@localhost:
 - `npm run build` — production build
 - `npm run preview` — preview the production build
 
-The server adapter is enabled, so run the built app with `npm start` or deploy it to a Node.js host. Configure the selected database through environment variables in the deployment environment.
+The Vercel adapter is enabled for server-rendered pages and API routes. Deploy by connecting this repository to Vercel and using the default `npm run build` command. Configure `DB_PROVIDER=postgres` and `DATABASE_URL` in Vercel project environment variables for durable production todo storage; the local JSON file store is intended for development and is not persistent across serverless deployments.
