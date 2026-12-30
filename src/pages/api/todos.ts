@@ -16,9 +16,10 @@ export const PATCH: APIRoute = async ({ request }) => {
   try {
     const body = await request.json();
     if (typeof body.id !== 'string') return json({ error: 'Todo id is required.' }, 400);
-    const changes: { title?: string; completed?: boolean } = {};
+    const changes: { title?: string; completed?: boolean; notes?: string } = {};
     if (body.title !== undefined) { if (typeof body.title !== 'string' || !body.title.trim() || body.title.trim().length > 200) return json({ error: 'Invalid title.' }, 400); changes.title = body.title.trim(); }
     if (body.completed !== undefined) { if (typeof body.completed !== 'boolean') return json({ error: 'Invalid completed value.' }, 400); changes.completed = body.completed; }
+    if (body.notes !== undefined) { if (typeof body.notes !== 'string' || body.notes.length > 10000) return json({ error: 'Notes must be 10,000 characters or fewer.' }, 400); changes.notes = body.notes; }
     const todo = await updateTodo(body.id, changes); return todo ? json(todo) : json({ error: 'Todo not found.' }, 404);
   } catch (error) { return failure(error); }
 };

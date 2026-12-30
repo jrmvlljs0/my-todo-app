@@ -11,6 +11,9 @@ const today = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', da
     <style is:global>
       :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#232521;background:#f7f7f4;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#fff 5%,#f7f7f4 70%)}button,input{font:inherit}.shell{width:min(720px,calc(100% - 40px));margin:0 auto;padding:72px 0 60px}.topline{display:flex;justify-content:space-between;align-items:center;color:#777b73;font-size:13px;letter-spacing:.02em}.brand{display:flex;gap:10px;align-items:center;color:#31342f;font-size:14px;font-weight:700}.brandmark{width:28px;height:28px;border-radius:9px;background:#dce8c8;display:grid;place-items:center;color:#55703c;font-size:17px}.hero{margin:66px 0 34px}.eyebrow{color:#858a7d;text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:700}.hero h1{font-size:clamp(38px,7vw,58px);line-height:1.05;letter-spacing:-.055em;font-weight:570;margin:12px 0;color:#292c27}.hero p{margin:14px 0 0;color:#878a83;font-size:15px}.panel{background:#fff;border:1px solid #e9eae5;border-radius:18px;box-shadow:0 12px 38px #25291a0a;padding:22px}.form{display:flex;gap:10px}.form input{flex:1;min-width:0;padding:14px 15px;border:1px solid #e4e6df;border-radius:10px;background:#fbfcfa;outline:none;color:#262923}.form input:focus{border-color:#a9bd87;box-shadow:0 0 0 3px #eaf0df}.add{border:0;border-radius:10px;background:#718c52;color:#fff;font-weight:650;padding:0 21px;cursor:pointer;transition:background .15s,transform .15s}.add:hover{background:#607943;transform:translateY(-1px)}.toolbar{display:flex;align-items:center;justify-content:space-between;margin:25px 2px 14px}.filters{display:flex;gap:5px}.filter{border:0;background:transparent;color:#8b8e87;padding:8px 11px;border-radius:8px;cursor:pointer;font-size:13px}.filter.active{background:#edf2e6;color:#52683d;font-weight:650}.count{font-size:12px;color:#9a9d96}.list{display:flex;flex-direction:column;gap:8px}.todo{display:flex;align-items:center;gap:13px;padding:13px 14px;border:1px solid #eceee8;border-radius:12px;background:#fcfdfa;transition:background .16s,border-color .16s,box-shadow .16s;animation:appear .22s ease-out}.todo:hover{background:#fff;border-color:#dfe5d6;box-shadow:0 4px 14px #25291a08}.check{appearance:none;width:20px;height:20px;border:1.5px solid #cbd0c4;border-radius:50%;margin:0;cursor:pointer;display:grid;place-items:center;flex:none;transition:all .15s}.check:hover{border-color:#829966}.check:checked{background:#829966;border-color:#829966}.check:checked:after{content:'✓';color:white;font-size:12px;font-weight:700}.todo-copy{flex:1;min-width:0}.todo-title{display:block;font-size:14px;font-weight:550;color:#42463e;line-height:1.4;overflow-wrap:anywhere}.todo-date{display:block;margin-top:4px;color:#a0a398;font-size:11px}.todo.done{background:#fafbf8}.todo.done .todo-title{color:#a6a99f;text-decoration:line-through}.delete{opacity:0;border:0;background:transparent;color:#a4a69f;cursor:pointer;padding:7px 9px;border-radius:8px;font-size:18px;line-height:1;transition:opacity .15s,background .15s,color .15s}.todo:hover .delete,.delete:focus{opacity:1}.delete:hover{background:#f6eeee;color:#a45f56}.empty{text-align:center;padding:42px 12px 38px;color:#9a9e94}.empty-icon{width:45px;height:45px;margin:0 auto 13px;border-radius:15px;background:#f2f4ed;display:grid;place-items:center;font-size:20px}.empty strong{display:block;color:#686d63;font-size:14px;font-weight:600}.empty span{display:block;margin-top:6px;font-size:12px;line-height:1.5}.status{min-height:18px;margin:12px 2px 0;color:#aa6258;font-size:12px}.foot{text-align:center;color:#b1b3ac;font-size:11px;margin-top:24px}@keyframes appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}@media(max-width:520px){.shell{padding-top:34px}.hero{margin-top:52px}.panel{padding:16px}.form{gap:7px}.add{padding:0 15px}.delete{opacity:1}.topline{font-size:12px}}
     </style>
+    <style is:global>
+      .todo{display:block}.todo-main{display:flex;align-items:center;gap:13px}.todo-actions{display:flex;align-items:center;gap:4px}.notes-toggle{border:0;background:transparent;color:#718c52;border-radius:8px;padding:7px 9px;font-size:12px;font-weight:600;cursor:pointer}.notes-toggle:hover,.notes-toggle[aria-expanded="true"]{background:#edf2e6}.notes-panel{margin:12px 0 0 33px;padding-top:12px;border-top:1px solid #eef0eb}.todo-note{display:block;width:100%;min-height:92px;resize:vertical;padding:11px 12px;border:1px solid #e4e6df;border-radius:9px;background:#fff;color:#42463e;font:inherit;font-size:13px;line-height:1.5;outline:none}.todo-note:focus{border-color:#a9bd87;box-shadow:0 0 0 3px #eaf0df}.notes-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}.note-hint{color:#a0a398;font-size:11px}.save-note{border:0;border-radius:8px;background:#718c52;color:#fff;padding:8px 12px;font-size:12px;font-weight:650;cursor:pointer}.save-note:hover{background:#607943}.save-note:disabled{opacity:.65;cursor:wait}.note-feedback{font-size:11px;color:#718c52}.note-feedback.error{color:#aa6258}@media(max-width:520px){.notes-panel{margin-left:0}.todo-actions{gap:0}.notes-toggle{padding:7px}}
+    </style>
   </head>
   <body>
     <main class="shell">
@@ -24,8 +27,10 @@ const today = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', da
       <footer class="foot">Small steps make a good day.</footer>
     </main>
     <script>
-      type Todo = { id: string; title: string; completed: boolean; createdAt?: string };
+      type Todo = { id: string; title: string; completed: boolean; createdAt?: string; notes?: string };
       let todos: Todo[] = []; let filter = 'all';
+      const openNotes = new Set<string>();
+      const noteDrafts = new Map<string, string>();
       const list = document.querySelector<HTMLDivElement>('#list')!;
       const count = document.querySelector<HTMLSpanElement>('#count')!;
       const status = document.querySelector<HTMLDivElement>('#status')!;
@@ -50,6 +55,7 @@ const today = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', da
         }
         for (const todo of visible) {
           const row = document.createElement('div'); row.className = `todo${todo.completed ? ' done' : ''}`;
+          const main = document.createElement('div'); main.className = 'todo-main';
           const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.className = 'check'; checkbox.checked = todo.completed; checkbox.setAttribute('aria-label', `Mark ${todo.title} ${todo.completed ? 'not done' : 'done'}`);
           checkbox.addEventListener('change', () => changeTodo(todo.id, { completed: checkbox.checked }));
           const copy = document.createElement('div'); copy.className = 'todo-copy';
@@ -57,8 +63,31 @@ const today = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', da
           const date = document.createElement('span'); date.className = 'todo-date';
           date.textContent = todo.createdAt ? `Added ${new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(new Date(todo.createdAt))}` : 'Task';
           copy.append(title, date);
+          const actions = document.createElement('div'); actions.className = 'todo-actions';
+          const noteToggle = document.createElement('button'); noteToggle.className = 'notes-toggle'; noteToggle.type = 'button';
+          const notesOpen = openNotes.has(todo.id);
+          noteToggle.textContent = todo.notes?.trim() ? 'Edit notes' : 'Add notes'; noteToggle.setAttribute('aria-expanded', String(notesOpen)); noteToggle.setAttribute('aria-label', `${notesOpen ? 'Hide' : 'Show'} notes for ${todo.title}`);
+          noteToggle.addEventListener('click', () => { if (openNotes.has(todo.id)) openNotes.delete(todo.id); else openNotes.add(todo.id); render(); });
           const remove = document.createElement('button'); remove.className = 'delete'; remove.type = 'button'; remove.textContent = '×'; remove.setAttribute('aria-label', `Delete ${todo.title}`); remove.addEventListener('click', () => removeTodo(todo.id));
-          row.append(checkbox, copy, remove); list.append(row);
+          actions.append(noteToggle, remove); main.append(checkbox, copy, actions); row.append(main);
+          if (notesOpen) {
+            const panel = document.createElement('div'); panel.className = 'notes-panel';
+            const textarea = document.createElement('textarea'); textarea.className = 'todo-note'; textarea.maxLength = 10000; textarea.placeholder = 'Write notes for this task…'; textarea.setAttribute('aria-label', `Notes for ${todo.title}`); textarea.value = noteDrafts.get(todo.id) ?? todo.notes ?? '';
+            textarea.addEventListener('input', () => { noteDrafts.set(todo.id, textarea.value); feedback.textContent = 'Unsaved changes'; feedback.className = 'note-feedback'; });
+            const footer = document.createElement('div'); footer.className = 'notes-footer';
+            const feedback = document.createElement('span'); feedback.className = 'note-feedback'; feedback.textContent = noteDrafts.has(todo.id) ? 'Unsaved changes' : 'Notes save with this task';
+            const save = document.createElement('button'); save.className = 'save-note'; save.type = 'button'; save.textContent = 'Save notes';
+            save.addEventListener('click', async () => {
+              save.disabled = true; feedback.textContent = 'Saving…'; feedback.className = 'note-feedback';
+              try {
+                const updated = await request('/api/todos', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: todo.id, notes: textarea.value }) });
+                todos = todos.map((item) => item.id === todo.id ? updated : item); noteDrafts.delete(todo.id); feedback.textContent = 'Saved'; noteToggle.textContent = 'Edit notes';
+              } catch (error) { feedback.textContent = (error as Error).message; feedback.className = 'note-feedback error'; }
+              finally { save.disabled = false; }
+            });
+            footer.append(feedback, save); panel.append(textarea, footer); row.append(panel);
+          }
+          list.append(row);
         }
       }
       async function load() { try { todos = await request('/api/todos'); render(); } catch (error) { status.textContent = (error as Error).message; count.textContent = 'Unavailable'; } }
