@@ -2,6 +2,12 @@
 
 A small Astro todo app with a persistent JSON document store for zero-setup local NoSQL development, plus optional MongoDB and PostgreSQL adapters.
 
+## Task workspace
+
+Use the Tasks tab to add tasks, mark them complete, and edit notes. A task can have a date and an optional time. Use its calendar button to change or clear the schedule. The Calendar tab shows scheduled tasks by month and lets you select a day to see or add its tasks.
+
+Dates and times are stored as local calendar values without a time zone. Existing tasks remain unscheduled until you choose a date. The interface uses shadcn/ui components, Tailwind CSS and React inside Astro.
+
 ## Run locally (no database service needed)
 
 1. Run `npm install`, then `npm run dev`.
@@ -17,11 +23,11 @@ Set `DB_PROVIDER=mongodb`, `MONGODB_URI=mongodb://127.0.0.1:27017`, and optional
 
 1. In your Supabase project, open **Connect** and copy the **Transaction pooler** connection string. Use this pooler for Vercel serverless functions. Keep the URL private and replace its password placeholder with your database password.
 2. In Vercel, open the project’s **Settings → Environment Variables** and add `DB_PROVIDER=postgres` and `DATABASE_URL=<your Supabase transaction pooler URI>` for Production (and Preview if you use preview deployments). Do not commit the connection string or put it in browser code.
-3. Redeploy. On first database request, the app creates the `todos` table automatically.
+3. Redeploy. On the first database request, the app creates the `todos` table and adds any missing notes and schedule columns automatically. The database user needs permission to create and alter this table.
 
 For local use, put the same variables in `.env`. The Vercel runtime uses a one-connection `pg` pool and TLS. Supabase's connection guide recommends the transaction pooler for serverless workloads and explains the required pooler host and username format: https://supabase.com/docs/guides/database/connecting-to-postgres
 
-Existing local JSON or MongoDB data is not copied automatically; each adapter uses the same todo fields (`id`, `title`, `completed`, `createdAt`).
+Existing local JSON or MongoDB data is not copied automatically. Each adapter uses the same task fields, including notes and the optional schedule.
 
 ## Commands
 
