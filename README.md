@@ -6,7 +6,13 @@ A small Astro todo app with a persistent JSON document store for zero-setup loca
 
 Use the Tasks tab to add tasks, mark them complete, and edit notes. A task can have a date and an optional time. Use its calendar button to change or clear the schedule. The Calendar tab shows scheduled tasks by month and lets you select a day to see or add its tasks.
 
-Dates and times are stored as local calendar values without a time zone. Existing tasks remain unscheduled until you choose a date. The interface uses shadcn/ui components, Tailwind CSS and React inside Astro.
+Dates and times are stored as local calendar values without a time zone. Existing tasks remain unscheduled until you choose a date. The interface uses daisyUI, Tailwind CSS and React inside Astro.
+
+## Appearance
+
+Select **Appearance** in the header to choose a template and a daisyUI theme. **Workspace** places the task form beside the list, **Focus** centers them in one column, and **Planner** opens the calendar with a daily agenda beside it on larger screens. All templates retain the Tasks and Calendar views. The selected template and theme are saved in this browser using localStorage.
+
+The available themes are Light, Dark, Cupcake, Emerald, Corporate, Nord, Sunset, Synthwave and Forest. Theme configuration lives in `src/styles/global.css`. The [daisyUI Astro guide](https://daisyui.com/docs/install/astro/) explains the underlying setup.
 
 ## Run locally (no database service needed)
 

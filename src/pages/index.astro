@@ -8,10 +8,19 @@ import '@/styles/global.css';
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Daylight | Task workspace</title>
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('daylight-theme');
+        const themes = ['light', 'dark', 'cupcake', 'emerald', 'corporate', 'nord', 'sunset', 'synthwave', 'forest'];
+        document.documentElement.dataset.theme = themes.includes(theme) ? theme : 'light';
+      } catch {
+        document.documentElement.dataset.theme = 'light';
+      }
+    </script>
   </head>
   <body>
     <TodoDashboard client:only="react">
-      <div slot="fallback" class="p-8 text-sm text-muted-foreground">Loading workspace…</div>
+      <div slot="fallback" class="p-8 text-sm">Loading workspace…</div>
     </TodoDashboard>
   </body>
 </html>
