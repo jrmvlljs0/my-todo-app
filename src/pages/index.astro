@@ -10,11 +10,11 @@ import '@/styles/global.css';
     <title>Daylight | Task workspace</title>
     <script is:inline>
       try {
-        const theme = localStorage.getItem('daylight-theme');
+        const theme = localStorage.getItem('daylight-dashboard-theme');
         const themes = ['light', 'dark', 'cupcake', 'emerald', 'corporate', 'nord', 'sunset', 'synthwave', 'forest'];
-        document.documentElement.dataset.theme = themes.includes(theme) ? theme : 'light';
+        document.documentElement.dataset.theme = themes.includes(theme) ? theme : 'dark';
       } catch {
-        document.documentElement.dataset.theme = 'light';
+        document.documentElement.dataset.theme = 'dark';
       }
     </script>
   </head>

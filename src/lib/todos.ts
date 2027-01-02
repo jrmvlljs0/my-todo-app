@@ -4,9 +4,10 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 export type Schedule = { scheduledDate: string | null; scheduledTime: string | null };
-export type Todo = { id: string; title: string; completed: boolean; createdAt: string; notes: string } & Schedule;
-type NewTodo = Pick<Todo, 'title'> & Partial<Schedule>;
-type TodoChanges = Partial<Pick<Todo, 'title' | 'completed' | 'notes'> & Schedule>;
+export type Todo = { id: string; title: string; completed: boolean; createdAt: string; notes: string;
+  urgent: boolean; someday: boolean; snoozeCount: number } & Schedule;
+type NewTodo = Pick<Todo, 'title'> & Partial<Schedule & Pick<Todo, 'urgent' | 'someday'>>;
+type TodoChanges = Partial<Pick<Todo, 'title' | 'completed' | 'notes' | 'urgent' | 'someday' | 'snoozeCount'> & Schedule>;
 interface Store {
   list(): Promise<Todo[]>;
   create(todo: NewTodo): Promise<Todo>;
@@ -19,13 +20,14 @@ let storePromise: Promise<Store> | undefined;
 
 async function makeStore(): Promise<Store> {
   if (provider === 'file' || provider === 'json') {
-    const folder = path.resolve(process.cwd(), '.data');
+    const folder = path.resolve(process.env.TODO_DATA_DIR ?? path.join(process.cwd(), '.data'));
     const filename = path.join(folder, 'todos.json');
     await mkdir(folder, { recursive: true });
     const read = async (): Promise<Todo[]> => {
       try {
         return (JSON.parse(await readFile(filename, 'utf8')) as Partial<Todo>[]).map((todo) => ({
           ...todo, notes: todo.notes ?? '', scheduledDate: todo.scheduledDate ?? null, scheduledTime: todo.scheduledTime ?? null,
+          urgent: todo.urgent ?? false, someday: todo.someday ?? false, snoozeCount: todo.snoozeCount ?? 0,
         } as Todo));
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
@@ -39,6 +41,7 @@ async function makeStore(): Promise<Store> {
         const item: Todo = {
           id: crypto.randomUUID(), title: todo.title, completed: false, createdAt: new Date().toISOString(),
           notes: '', scheduledDate: todo.scheduledDate ?? null, scheduledTime: todo.scheduledTime ?? null,
+          urgent: todo.urgent ?? false, someday: todo.someday ?? false, snoozeCount: 0,
         };
         const todos = await read(); todos.unshift(item); await save(todos); return item;
       },
@@ -69,10 +72,12 @@ async function makeStore(): Promise<Store> {
     )`);
     await pool.query("ALTER TABLE todos ADD COLUMN IF NOT EXISTS notes text NOT NULL DEFAULT ''");
     await pool.query('ALTER TABLE todos ADD COLUMN IF NOT EXISTS scheduled_date date, ADD COLUMN IF NOT EXISTS scheduled_time time');
-    const fields = 'id,title,completed,notes,created_at,scheduled_date::text AS scheduled_date,left(scheduled_time::text,5) AS scheduled_time';
+    await pool.query('ALTER TABLE todos ADD COLUMN IF NOT EXISTS urgent boolean NOT NULL DEFAULT false, ADD COLUMN IF NOT EXISTS someday boolean NOT NULL DEFAULT false, ADD COLUMN IF NOT EXISTS snooze_count integer NOT NULL DEFAULT 0');
+    const fields = 'id,title,completed,notes,created_at,urgent,someday,snooze_count,scheduled_date::text AS scheduled_date,left(scheduled_time::text,5) AS scheduled_time';
     const fromRow = (r: Record<string, any>): Todo => ({
       id: r.id, title: r.title, completed: r.completed, notes: r.notes ?? '',
       createdAt: new Date(r.created_at).toISOString(), scheduledDate: r.scheduled_date ?? null, scheduledTime: r.scheduled_time ?? null,
+      urgent: r.urgent ?? false, someday: r.someday ?? false, snoozeCount: r.snooze_count ?? 0,
     });
     return {
       async list() {
@@ -81,8 +86,8 @@ async function makeStore(): Promise<Store> {
       },
       async create(todo) {
         const { rows } = await pool.query(
-          'INSERT INTO todos(id,title,scheduled_date,scheduled_time) VALUES($1,$2,$3::date,$4::time) RETURNING ' + fields,
-          [crypto.randomUUID(), todo.title, todo.scheduledDate ?? null, todo.scheduledTime ?? null],
+          'INSERT INTO todos(id,title,scheduled_date,scheduled_time,urgent,someday) VALUES($1,$2,$3::date,$4::time,$5,$6) RETURNING ' + fields,
+          [crypto.randomUUID(), todo.title, todo.scheduledDate ?? null, todo.scheduledTime ?? null, todo.urgent ?? false, todo.someday ?? false],
         );
         return fromRow(rows[0]);
       },
@@ -94,6 +99,9 @@ async function makeStore(): Promise<Store> {
         if (changes.title !== undefined) set('title', changes.title);
         if (changes.completed !== undefined) set('completed', changes.completed);
         if (changes.notes !== undefined) set('notes', changes.notes);
+        if (changes.urgent !== undefined) set('urgent', changes.urgent);
+        if (changes.someday !== undefined) set('someday', changes.someday);
+        if (changes.snoozeCount !== undefined) set('snooze_count', changes.snoozeCount);
         if (changes.scheduledDate !== undefined) set('scheduled_date', changes.scheduledDate, '::date');
         if (changes.scheduledTime !== undefined) set('scheduled_time', changes.scheduledTime, '::time');
         if (!sets.length) return null;
@@ -109,16 +117,18 @@ async function makeStore(): Promise<Store> {
   if (provider !== 'mongodb' && provider !== 'mongo') throw new Error('DB_PROVIDER must be file, mongodb, or postgres');
   const client = new MongoClient(process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017');
   await client.connect();
-  type Document = { title: string; completed: boolean; createdAt: Date; notes?: string; scheduledDate?: string | null; scheduledTime?: string | null };
+  type Document = { title: string; completed: boolean; createdAt: Date; notes?: string; scheduledDate?: string | null; scheduledTime?: string | null; urgent?: boolean; someday?: boolean; snoozeCount?: number };
   const collection = client.db(process.env.MONGODB_DATABASE ?? 'astro_todos').collection<Document>('todos');
   const fromDocument = (r: Document & { _id: ObjectId }): Todo => ({
     id: r._id.toString(), title: r.title, completed: r.completed, createdAt: r.createdAt.toISOString(),
     notes: r.notes ?? '', scheduledDate: r.scheduledDate ?? null, scheduledTime: r.scheduledTime ?? null,
+    urgent: r.urgent ?? false, someday: r.someday ?? false, snoozeCount: r.snoozeCount ?? 0,
   });
   return {
     async list() { return (await collection.find().sort({ createdAt: -1 }).toArray()).map(fromDocument); },
     async create(todo) {
-      const doc = { title: todo.title, completed: false, notes: '', createdAt: new Date(), scheduledDate: todo.scheduledDate ?? null, scheduledTime: todo.scheduledTime ?? null };
+      const doc = { title: todo.title, completed: false, notes: '', createdAt: new Date(), scheduledDate: todo.scheduledDate ?? null, scheduledTime: todo.scheduledTime ?? null,
+        urgent: todo.urgent ?? false, someday: todo.someday ?? false, snoozeCount: 0 };
       const result = await collection.insertOne(doc);
       return fromDocument({ ...doc, _id: result.insertedId });
     },
@@ -136,6 +146,29 @@ async function makeStore(): Promise<Store> {
 
 async function store() { storePromise ??= makeStore(); return storePromise; }
 export async function listTodos() { return (await store()).list(); }
-export async function createTodo(title: string, schedule?: Schedule) { return (await store()).create({ title, ...schedule }); }
-export async function updateTodo(id: string, changes: TodoChanges) { return (await store()).update(id, changes); }
+export async function createTodo(title: string, options: Partial<Schedule & Pick<Todo, 'urgent' | 'someday'>> = {}) {
+  return (await store()).create({ title, ...options });
+}
+export async function updateTodo(id: string, changes: TodoChanges) {
+  const db = await store();
+  const current = (await db.list()).find((item) => item.id === id);
+  if (!current) return null;
+  const next = { ...changes };
+  const someday = next.someday ?? (next.scheduledDate ? false : current.someday);
+  const urgent = next.urgent ?? current.urgent;
+  const completed = next.completed ?? current.completed;
+  if (someday) {
+    next.someday = true;
+    next.scheduledDate = null;
+    next.scheduledTime = null;
+  } else if (next.scheduledDate) next.someday = false;
+  if (someday || urgent || completed) next.snoozeCount = 0;
+  else if (next.scheduledDate !== undefined) {
+    const oldSlot = current.scheduledDate ? current.scheduledDate + 'T' + (current.scheduledTime ?? '00:00') : null;
+    const newSlot = next.scheduledDate ? next.scheduledDate + 'T' + (next.scheduledTime ?? '00:00') : null;
+    if (oldSlot && newSlot && newSlot > oldSlot) next.snoozeCount = current.snoozeCount + 1;
+    else if (!newSlot || (oldSlot && newSlot < oldSlot)) next.snoozeCount = 0;
+  }
+  return db.update(id, next);
+}
 export async function deleteTodo(id: string) { return (await store()).remove(id); }

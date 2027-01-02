@@ -4,13 +4,19 @@ A small Astro todo app with a persistent JSON document store for zero-setup loca
 
 ## Task workspace
 
-Use the Tasks tab to add tasks, mark them complete, and edit notes. A task can have a date and an optional time. Use its calendar button to change or clear the schedule. The Calendar tab shows scheduled tasks by month and lets you select a day to see or add its tasks.
+The Overview shows live task totals, creation activity and the scheduled queue. Use Tasks to filter, complete, prioritize and edit notes. A task can have a date and an optional time. Use its calendar button to change or clear the schedule, or its timer button to snooze it by one day. Calendar shows scheduled tasks by month and lets you select a day to see or add tasks. Someday holds tasks without a date until you restore or reschedule them.
+
+### Snooze or Lose
+
+Each move to a later date or time counts as a reschedule for a non-urgent task that already has a schedule. After five consecutive pushes, Daylight asks whether you still care about the task. You can delete it, break it into smaller tasks, move it to Someday, or decide later. Unresolved reviews remain available on the task and are shown again when the workspace loads.
+
+Moving a task earlier, clearing its schedule, marking it urgent or complete, or moving it to Someday resets the counter. An initial schedule and saving an unchanged schedule do not count. Breaking down a task marks the original complete and creates 2–10 new tasks with its schedule and urgency.
 
 Dates and times are stored as local calendar values without a time zone. Existing tasks remain unscheduled until you choose a date. The interface uses daisyUI, Tailwind CSS and React inside Astro.
 
 ## Appearance
 
-Select **Appearance** in the header to choose a template and a daisyUI theme. **Workspace** places the task form beside the list, **Focus** centers them in one column, and **Planner** opens the calendar with a daily agenda beside it on larger screens. All templates retain the Tasks and Calendar views. The selected template and theme are saved in this browser using localStorage.
+Select **Appearance** in the header to choose a template and a daisyUI theme. **Dashboard** opens the overview, **Focus** centers the task list, and **Planner** opens the calendar. All templates retain the workspace views. The selected template and theme are saved in this browser using localStorage. The default dark theme uses green accents inspired by the dashboard reference.
 
 The available themes are Light, Dark, Cupcake, Emerald, Corporate, Nord, Sunset, Synthwave and Forest. Theme configuration lives in `src/styles/global.css`. The [daisyUI Astro guide](https://daisyui.com/docs/install/astro/) explains the underlying setup.
 
@@ -40,5 +46,7 @@ Existing local JSON or MongoDB data is not copied automatically. Each adapter us
 - `npm run dev` — local development server
 - `npm run build` — production build
 - `npm run preview` — preview the production build
+- `npm test` — run task persistence and reschedule tests using a temporary file store
+- `npm run test:api` — start an isolated Astro server and smoke-test the task API
 
 The Vercel adapter is enabled for server-rendered pages and API routes. Deploy by connecting this repository to Vercel and using the default `npm run build` command. Configure `DB_PROVIDER=postgres` and `DATABASE_URL` in Vercel project environment variables for durable production todo storage; the local JSON file store is intended for development and is not persistent across serverless deployments.

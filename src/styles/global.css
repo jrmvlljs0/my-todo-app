@@ -1,38 +1,72 @@
 @import "tailwindcss";
 @plugin "daisyui" {
-  themes: light --default, dark --prefersdark, cupcake, emerald, corporate, nord, sunset, synthwave, forest;
+  themes: dark --default --prefersdark, light, cupcake, emerald, corporate, nord, sunset, synthwave, forest;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-base-100: #171e1a;
+  --color-base-200: #101512;
+  --color-base-300: #303b34;
+  --color-base-content: #eaf3ed;
+  --color-primary: #14d995;
+  --color-primary-content: #06281b;
+  --color-secondary: #44ad87;
+  --color-secondary-content: #09281d;
+  --color-accent: #6ae7b5;
+  --color-accent-content: #09281d;
+  --color-neutral: #29342d;
+  --color-neutral-content: #eaf3ed;
+  --color-success: #14d995;
+  --color-warning: #f3ba60;
+  --color-error: #f47777;
 }
 
 :root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
 body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--color-base-200); color: var(--color-base-content); }
 button:not(:disabled), select:not(:disabled) { cursor: pointer; }
-.workspace-shell { max-width: 76rem; margin-inline: auto; padding: 1.5rem clamp(1rem, 4vw, 3rem) 3rem; }
-.workspace-grid { display: grid; grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr); gap: 1.5rem; align-items: start; }
-.focus-layout { max-width: 48rem; margin-inline: auto; }
-.focus-layout .workspace-grid { grid-template-columns: minmax(0, 1fr); }
-.planner-layout .calendar-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr); gap: 1.25rem; align-items: start; }
-.surface { border: 1px solid var(--color-base-300); background: var(--color-base-100); }
-.muted { color: color-mix(in oklab, var(--color-base-content) 65%, transparent); }
-.task-row { display: flex; flex-direction: row; gap: .75rem; align-items: flex-start; }
+.shell { width: min(100% - 2rem, 78rem); margin-inline: auto; }
+.muted { color: color-mix(in oklab, var(--color-base-content) 62%, transparent); }
+.panel { background: var(--color-base-100); border: 1px solid var(--color-base-300); border-radius: .85rem; min-width: 0; }
+.eyebrow { color: var(--color-primary); font-size: .68rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+.dashboard-header { background: var(--color-base-200); border-bottom: 1px solid var(--color-base-300); }
+.hero-banner { border: 1px solid #227b59; background: linear-gradient(110deg, #073c2a, #0b5037 70%, #0d6949); color: #eafff4; border-radius: 1rem; }
+.hero-banner .hero-muted { color: #a8d9c1; }
+.hero-stat { background: #ffffff15; border: 1px solid #ffffff25; border-radius: .65rem; }
+.metric-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; }
+.metric { text-align: left; padding: 1rem; transition: border-color .15s; }
+.metric:hover, .metric[aria-pressed="true"] { border-color: var(--color-primary); }
+.metric-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .5rem; color: var(--color-primary); background: color-mix(in oklab, var(--color-primary) 13%, transparent); }
+.analytics-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); gap: .9rem; align-items: stretch; }
+.panel-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.chart-grid { stroke: var(--color-base-300); stroke-width: 1; }
+.chart-label { fill: color-mix(in oklab, var(--color-base-content) 55%, transparent); font-size: 11px; }
+.task-row { display: flex; align-items: flex-start; gap: .8rem; padding: 1rem; border-bottom: 1px solid var(--color-base-300); }
+.task-row:last-child { border-bottom: 0; }
 .task-row .checkbox { flex-shrink: 0; margin-top: .2rem; }
 .task-copy { min-width: 0; flex: 1; overflow-wrap: anywhere; }
-.task-actions { display: flex; flex-wrap: wrap; gap: .125rem; }
+.task-actions { display: flex; flex-wrap: wrap; gap: .15rem; }
+.agenda-row { display: flex; gap: .75rem; align-items: flex-start; padding: .85rem 0; border-bottom: 1px solid var(--color-base-300); }
+.agenda-row:last-child { border-bottom: 0; }
 .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--color-base-300); border-left: 1px solid var(--color-base-300); }
-.calendar-cell { min-width: 0; min-height: 5.25rem; text-align: left; padding: .4rem; border-right: 1px solid var(--color-base-300); border-bottom: 1px solid var(--color-base-300); }
+.calendar-cell { min-width: 0; min-height: 5.5rem; text-align: left; padding: .4rem; border-right: 1px solid var(--color-base-300); border-bottom: 1px solid var(--color-base-300); }
 .calendar-cell:hover, .calendar-cell[aria-pressed="true"] { background: var(--color-base-200); }
 .calendar-cell[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--color-primary); }
 .calendar-outside { opacity: .55; }
+.focus-layout { max-width: 48rem; }
 .theme-sample { background: var(--color-base-100); color: var(--color-base-content); border: 1px solid var(--color-base-300); }
-.template-preview { display: grid; gap: .25rem; height: 3.25rem; padding: .4rem; background: var(--color-base-200); border-radius: .4rem; }
-.template-preview span { background: var(--color-primary); opacity: .65; border-radius: .2rem; }
-.template-preview.workspace { grid-template-columns: 1fr 2fr; }
-.template-preview.focus { grid-template-rows: 1fr 1fr; margin-inline: 1rem; }
-.template-preview.planner { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; }
-@media (max-width: 760px) {
-  .workspace-grid { grid-template-columns: minmax(0, 1fr); }
-  .planner-layout .calendar-layout { grid-template-columns: minmax(0, 1fr); }
-  .calendar-cell { min-height: 3.25rem; padding: .25rem; }
-  .calendar-task-title { display: none; }
+.modal-box { max-height: 90vh; overflow-y: auto; }
+@media (max-width: 900px) {
+  .metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .analytics-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .shell { width: min(100% - 1.25rem, 78rem); }
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metric { padding: .75rem; }
   .task-row { flex-wrap: wrap; }
   .task-actions { margin-left: auto; }
+  .calendar-cell { min-height: 3.25rem; padding: .25rem; }
+  .calendar-task-title { display: none; }
 }

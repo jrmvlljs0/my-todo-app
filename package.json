@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:api": "node tests/api-smoke.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.13",

@@ -43,9 +43,30 @@ export const GET: APIRoute = async () => {
 export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await readBody(request);
+    if (body.action === 'breakdown') {
+      if (typeof body.id !== 'string' || !Array.isArray(body.titles) || body.titles.length < 2 || body.titles.length > 10 ||
+        body.titles.some((title) => typeof title !== 'string' || !title.trim() || title.trim().length > 200)) {
+        throw new BadRequest('Provide between 2 and 10 task titles, each up to 200 characters.');
+      }
+      const parent = (await listTodos()).find((todo) => todo.id === body.id);
+      if (!parent) return json({ error: 'Todo not found.' }, 404);
+      const children = [];
+      for (const title of body.titles as string[]) {
+        children.push(await createTodo(title.trim(), {
+          scheduledDate: parent.scheduledDate, scheduledTime: parent.scheduledTime, urgent: parent.urgent,
+        }));
+      }
+      await updateTodo(parent.id, { completed: true });
+      return json({ children }, 201);
+    }
     const title = typeof body.title === 'string' ? body.title.trim() : '';
     if (!title || title.length > 200) throw new BadRequest('Title must be between 1 and 200 characters.');
-    return json(await createTodo(title, scheduleFrom(body)), 201);
+    for (const key of ['urgent', 'someday']) {
+      if (body[key] !== undefined && typeof body[key] !== 'boolean') throw new BadRequest('Invalid task flag.');
+    }
+    const schedule = scheduleFrom(body);
+    if (body.someday && schedule?.scheduledDate) throw new BadRequest('Someday tasks cannot have a schedule.');
+    return json(await createTodo(title, { ...schedule, urgent: body.urgent === true, someday: body.someday === true }), 201);
   } catch (error) { return failure(error); }
 };
 
@@ -53,7 +74,13 @@ export const PATCH: APIRoute = async ({ request }) => {
   try {
     const body = await readBody(request);
     if (typeof body.id !== 'string') throw new BadRequest('Todo id is required.');
-    const changes: { title?: string; completed?: boolean; notes?: string } & Partial<Schedule> = {};
+    const changes: { title?: string; completed?: boolean; notes?: string; urgent?: boolean; someday?: boolean } & Partial<Schedule> = {};
+    for (const key of ['urgent', 'someday'] as const) {
+      if (body[key] !== undefined) {
+        if (typeof body[key] !== 'boolean') throw new BadRequest('Invalid task flag.');
+        changes[key] = body[key];
+      }
+    }
     if (body.title !== undefined) {
       if (typeof body.title !== 'string' || !body.title.trim() || body.title.trim().length > 200) throw new BadRequest('Invalid title.');
       changes.title = body.title.trim();
